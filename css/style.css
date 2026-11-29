@@ -823,7 +823,7 @@ body.is-detail .site-footer { display: none; }
   left: 50%;
   bottom: calc(26px + env(safe-area-inset-bottom));
   transform: translate(-50%, 12px);
-  z-index: 90;
+  z-index: 110;
   max-width: calc(100vw - 40px);
   padding: 10px 20px;
   border-radius: 999px;
@@ -898,20 +898,46 @@ body.has-dialog { overflow: hidden; }
 }
 .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-dialog.sheet {
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(22, 18, 14, 0.5);
+  animation: mask-in 0.18s ease-out;
+}
+@keyframes mask-in { from { opacity: 0; } to { opacity: 1; } }
+
+.sheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 96;
+  display: flex;
+  flex-direction: column;
   width: min(680px, calc(100vw - 20px));
   max-width: calc(100vw - 20px);
+  max-height: 90vh;
   max-height: min(90dvh, 920px);
   padding: 0;
-  border: 0;
   border-radius: 22px;
   background: var(--bg);
   color: var(--ink);
   box-shadow: 0 30px 90px -30px rgba(0, 0, 0, 0.6);
   overflow: hidden;
+  transform: translate(-50%, -50%);
+  animation: sheet-in 0.18s ease-out;
 }
-dialog.sheet[open] { display: flex; flex-direction: column; }
-dialog.sheet::backdrop { background: rgba(22, 18, 14, 0.5); }
+@keyframes sheet-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 手机上贴着顶部，键盘弹出时不容易被挡住 */
+@media (max-width: 700px) {
+  .sheet {
+    top: max(4vh, env(safe-area-inset-top));
+    max-height: calc(100vh - 8vh);
+    max-height: calc(100dvh - 8vh);
+    transform: translate(-50%, 0);
+  }
+}
 
 .sheet-form {
   display: flex;

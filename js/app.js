@@ -1031,9 +1031,14 @@ function registerServiceWorker() {
   if (!/^https?:$/.test(location.protocol)) return;
 
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {
-      /* 本地预览或权限受限时静默失败 */
-    });
+    // updateViaCache: 'none' —— 让浏览器每次都去网络拿 sw.js，
+    // 否则 GitHub Pages 的 10 分钟缓存会让手机迟迟收不到新版本。
+    navigator.serviceWorker
+      .register('sw.js', { updateViaCache: 'none' })
+      .then((registration) => registration.update().catch(() => {}))
+      .catch(() => {
+        /* 本地预览或权限受限时静默失败 */
+      });
   });
 }
 

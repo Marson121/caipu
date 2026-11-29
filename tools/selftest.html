@@ -79,40 +79,55 @@
       const win = frame.contentWindow;
       const doc = frame.contentDocument;
 
+      // 从数据文件算出期望值，避免以后加菜就要改测试
+      const catalog = await (await fetch('../data/recipes.json')).json();
+      const allDishes = Array.isArray(catalog.dishes) ? catalog.dishes : [];
+      const total = allDishes.length;
+      const searchTextOf = (d) => [
+        d.name,
+        d.subtitle,
+        ...(Array.isArray(d.tags) ? d.tags : []),
+        ...(Array.isArray(d.ingredients) ? d.ingredients : []).map((i) => (typeof i === 'string' ? i : i.name)),
+      ].join(' ').toLowerCase();
+      const expectTomato = allDishes.filter((d) => searchTextOf(d).includes('番茄')).length;
+      const expectKuaishou = allDishes.filter((d) => (d.tags || []).includes('快手')).length;
+
+      try {
+
       const cards = () => doc.querySelectorAll('.card').length;
       const ready = await waitFor(() => (cards() > 0 ? true : null));
       check('首页渲染出卡片', ready);
 
       if (!ready) return finish();
 
-      check('初始 8 道菜', cards() === 8, `实际 ${cards()}`);
+      check(`初始 ${total} 道菜`, cards() === total, `实际 ${cards()}`);
 
       // 搜索
       const input = doc.getElementById('search');
       input.value = '番茄';
       input.dispatchEvent(new win.Event('input', { bubbles: true }));
       await sleep(100);
-      check('搜索「番茄」命中 1 道', cards() === 1, `实际 ${cards()}`);
+      check(`搜索「番茄」命中 ${expectTomato} 道`, cards() === expectTomato, `实际 ${cards()}`);
       check(
         '结果计数文案正确',
-        doc.getElementById('result-count').textContent.includes('找到 1 道'),
+        doc.getElementById('result-count').textContent.includes(`找到 ${expectTomato} 道`),
         doc.getElementById('result-count').textContent,
       );
 
       doc.querySelector('[data-action="clear-search"]').click();
       await sleep(100);
-      check('清空搜索恢复 8 道', cards() === 8, `实际 ${cards()}`);
+      check('清空搜索恢复全部', cards() === total, `实际 ${cards()}`);
 
       // 标签筛选
       const chip = [...doc.querySelectorAll('.chip')].find((el) => el.dataset.tag === '快手');
       chip.click();
       await sleep(100);
-      check('标签「快手」筛选出 4 道', cards() === 4, `实际 ${cards()}`);
+      check(`标签「快手」筛选出 ${expectKuaishou} 道`, cards() === expectKuaishou, `实际 ${cards()}`);
       check('标签选中态', chip.getAttribute('aria-pressed') === 'true');
 
       [...doc.querySelectorAll('.chip')].find((el) => el.dataset.tag === '').click();
       await sleep(100);
-      check('点「全部」恢复 8 道', cards() === 8, `实际 ${cards()}`);
+      check('点「全部」恢复全部', cards() === total, `实际 ${cards()}`);
 
       // 详情页
       win.location.hash = '#/d/fanqie-chaodan';
@@ -165,7 +180,7 @@
       // 返回 + 兜底
       win.location.hash = '#/';
       await sleep(180);
-      check('返回首页', cards() === 8, `实际 ${cards()}`);
+      check('返回首页', cards() === total, `实际 ${cards()}`);
 
       win.location.hash = '#/d/not-exist';
       await sleep(150);
@@ -178,7 +193,7 @@
       doc.querySelector('[data-action="settings"]').click();
       await sleep(160);
       const settings = doc.getElementById('settings-dialog');
-      check('设置弹窗可打开', Boolean(settings && settings.open));
+      check('设置弹窗可打开', Boolean(settings));
       check(
         '未填仓库时隐藏仓库链接',
         Boolean(settings && settings.querySelector('[data-repo-link]').hidden),
@@ -201,7 +216,7 @@
 
       doc.querySelector('[data-action="add"]').click();
       await sleep(160);
-      const editor = doc.querySelector('dialog.sheet[open]');
+      const editor = doc.querySelector('.sheet');
       check('编辑器可打开', Boolean(editor));
       check('编辑器标题正确', Boolean(editor && editor.textContent.includes('新增菜品')));
 
@@ -214,7 +229,7 @@
 
       editor.querySelector('[data-close]').click();
       await sleep(80);
-      check('关闭编辑器不改动数据', cards() === 8, `实际 ${cards()}`);
+      check('关闭编辑器不改动数据', cards() === total, `实际 ${cards()}`);
 
       // 图片加载失败时的兜底
       const brokenImg = doc.createElement('img');
@@ -249,7 +264,7 @@
 
       doc.querySelector('[data-action="add"]').click();
       await sleep(180);
-      const editor2 = doc.querySelector('dialog.sheet[open]');
+      const editor2 = doc.querySelector('.sheet');
       check('第二次可以再次打开编辑器', Boolean(editor2));
 
       editor2.querySelector('[name="name"]').value = '测试菜';
@@ -259,7 +274,7 @@
       editor2.querySelector('[data-steps] .text').value = '测试步骤';
       editor2.querySelector('[data-save]').click();
 
-      const closedAfterSave = await waitFor(() => !doc.querySelector('dialog.sheet[open]'), 4000);
+      const closedAfterSave = await waitFor(() => !doc.querySelector('.sheet'), 4000);
       check('保存后编辑弹窗关闭', Boolean(closedAfterSave));
 
       const detailTitle = await waitFor(() => doc.querySelector('.detail-title'), 2500);
@@ -291,6 +306,14 @@
       win.localStorage.removeItem('xiaozhao:github');
 
       finish();
+      } catch (error) {
+        results.push({
+          name: `脚本异常：${error && error.message ? error.message : error}`,
+          ok: false,
+          detail: String((error && error.stack) || '').slice(0, 400),
+        });
+        finish();
+      }
     });
 
     function finish() {      const passed = results.filter((item) => item.ok).length;

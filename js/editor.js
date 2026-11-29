@@ -48,8 +48,13 @@ export function openDishEditor({ dish, onSave, onDelete }) {
   let busy = false;
   let tornDown = false;
 
-  const dialog = document.createElement('dialog');
+  const mask = document.createElement('div');
+  mask.className = 'sheet-mask';
+
+  const dialog = document.createElement('div');
   dialog.className = 'sheet';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
 
   dialog.innerHTML = `
     <form class="sheet-form" novalidate>
@@ -240,23 +245,16 @@ export function openDishEditor({ dish, onSave, onDelete }) {
     });
   }
 
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog && !busy) close();
-  });
+  mask.addEventListener('click', () => close());
+  document.addEventListener('keydown', onEscape);
 
-  dialog.addEventListener('close', teardown);
-  dialog.addEventListener('cancel', (event) => {
-    if (busy) {
-      event.preventDefault();
-      return;
-    }
-    window.setTimeout(teardown, 0);
-  });
-
-  document.body.appendChild(dialog);
+  document.body.append(mask, dialog);
   document.body.classList.add('has-dialog');
-  dialog.showModal();
   form.querySelector('[name="name"]').focus({ preventScroll: true });
+
+  function onEscape(event) {
+    if (event.key === 'Escape' && !busy) close();
+  }
 
   /* ---------- 内部函数 ---------- */
 
@@ -336,7 +334,6 @@ export function openDishEditor({ dish, onSave, onDelete }) {
   }
 
   function forceClose() {
-    if (dialog.open) dialog.close();
     teardown();
   }
 
@@ -344,11 +341,14 @@ export function openDishEditor({ dish, onSave, onDelete }) {
     if (tornDown) return;
     tornDown = true;
 
+    document.removeEventListener('keydown', onEscape);
+
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       previewUrl = null;
     }
     dialog.remove();
+    mask.remove();
     document.body.classList.remove('has-dialog');
   }
 }
@@ -358,9 +358,14 @@ export function openDishEditor({ dish, onSave, onDelete }) {
 export function openSettings({ onExport } = {}) {
   const config = getConfig() || { owner: '', repo: '', branch: 'main', token: '' };
 
-  const dialog = document.createElement('dialog');
+  const mask = document.createElement('div');
+  mask.className = 'sheet-mask';
+
+  const dialog = document.createElement('div');
   dialog.className = 'sheet';
   dialog.id = 'settings-dialog';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
 
   dialog.innerHTML = `
     <form class="sheet-form" novalidate>
@@ -502,16 +507,16 @@ export function openSettings({ onExport } = {}) {
     if (typeof onExport === 'function') onExport();
   });
 
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) closeDialog();
-  });
+  mask.addEventListener('click', () => closeDialog());
+  document.addEventListener('keydown', onEscape);
 
-  dialog.addEventListener('close', teardown);
-  dialog.addEventListener('cancel', () => window.setTimeout(teardown, 0));
-
-  document.body.appendChild(dialog);
+  document.body.append(mask, dialog);
   document.body.classList.add('has-dialog');
-  dialog.showModal();
+  form.querySelector('[name="owner"]').focus({ preventScroll: true });
+
+  function onEscape(event) {
+    if (event.key === 'Escape') closeDialog();
+  }
 
   /* ---------- 内部函数 ---------- */
 
@@ -559,14 +564,15 @@ export function openSettings({ onExport } = {}) {
   }
 
   function closeDialog() {
-    if (dialog.open) dialog.close();
     teardown();
   }
 
   function teardown() {
     if (tornDown) return;
     tornDown = true;
+    document.removeEventListener('keydown', onEscape);
     dialog.remove();
+    mask.remove();
     document.body.classList.remove('has-dialog');
   }
 

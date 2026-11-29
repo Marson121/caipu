@@ -61,8 +61,8 @@
             : openTarget === 'edit' ? '[data-action="edit"]' : '[data-action="add"]';
 
           const button = doc.querySelector(selector);
-          if (button && !doc.querySelector('dialog[open]')) button.click();
-          done = Boolean(doc.querySelector('dialog[open]'));
+          if (button && !doc.querySelector('.sheet')) button.click();
+          done = Boolean(doc.querySelector('.sheet'));
         } catch (_) {
           done = false;
         }
