@@ -531,8 +531,8 @@
       "difficulty": 2,
       "minutes": 45,
       "servings": 3,
-      "cover": null,
-      "imagePrompt": "flat vector food illustration, Japanese style curry chicken with potatoes and carrots in a deep bowl, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "cover": "assets/covers/gali-ji-mx1jl6v0.jpg",
+      "imagePrompt": "",
       "createdAt": "2026-11-18",
       "notes": "咖喱块一定关火后再放，不然容易糊底。椰浆最后加，煮久了会油水分离。隔夜的咖喱更浓。",
       "ingredients": [
