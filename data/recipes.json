@@ -6,16 +6,50 @@
       "id": "dish-mx1m1l2a9q",
       "name": "香辣排骨",
       "subtitle": "赵总真传",
-      "tags": [],
-      "difficulty": 1,
+      "tags": [
+        "赵总甄选"
+      ],
+      "difficulty": 4,
       "minutes": 30,
       "servings": 2,
       "cover": "assets/covers/dish-mx1m1l2a9q-mx1m1l41.jpg",
       "imagePrompt": "",
       "createdAt": "2026-11-29",
       "notes": "",
-      "ingredients": [],
-      "steps": []
+      "ingredients": [
+        {
+          "group": "主料",
+          "name": "排骨",
+          "amount": "1",
+          "unit": "斤"
+        },
+        {
+          "group": "辅料",
+          "name": "洋葱",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "group": "辅料",
+          "name": "小米辣",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "group": "调料",
+          "name": "孜然粉",
+          "amount": "",
+          "unit": ""
+        }
+      ],
+      "steps": [
+        {
+          "text": "先这样"
+        },
+        {
+          "text": "再这样"
+        }
+      ]
     },
     {
       "id": "dish-mx1jen68gp",
