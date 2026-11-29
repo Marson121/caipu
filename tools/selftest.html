@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>自测 · 小灶</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 28px 22px;
+      font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #fbf8f2;
+      color: #2a2622;
+    }
+    h1 { font-size: 16px; margin: 0 0 4px; }
+    .hint { color: #8a8077; font-size: 12px; margin-bottom: 18px; }
+    #out { margin: 0; white-space: pre-wrap; }
+    .pass { color: #2f7d4f; }
+    .fail { color: #b03a2e; font-weight: 600; }
+    #frame { position: absolute; left: -9999px; top: 0; width: 393px; height: 1200px; border: 0; }
+  </style>
+</head>
+<body>
+  <h1>小灶 · 自动化自测</h1>
+  <p class="hint">打开后会自动跑一遍核心流程；也可以配合 headless Chrome 的 --dump-dom 做回归。</p>
+  <pre id="out">running…</pre>
+
+  <iframe id="frame" src="../index.html" title="被测页面"></iframe>
+
+  <script>
+    const out = document.getElementById('out');
+    const frame = document.getElementById('frame');
+    const results = [];
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function check(name, ok, detail) {
+      results.push({ name, ok: Boolean(ok), detail: detail == null ? '' : String(detail) });
+    }
+
+    async function waitFor(fn, timeout = 6000) {
+      const start = Date.now();
+      while (Date.now() - start < timeout) {
+        try {
+          const value = fn();
+          if (value) return value;
+        } catch (_) {
+          /* 等页面就绪 */
+        }
+        await sleep(60);
+      }
+      return null;
+    }
+
+    /* 假 GitHub 用的小工具 */
+
+    function toBase64(text) {
+      const bytes = new TextEncoder().encode(text);
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    }
+
+    function fromBase64(base64) {
+      const binary = atob(String(base64).replace(/\s+/g, ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function mockResponse(data, status = 200) {
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        json: async () => data,
+      };
+    }
+
+    frame.addEventListener('load', async () => {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+
+      const cards = () => doc.querySelectorAll('.card').length;
+      const ready = await waitFor(() => (cards() > 0 ? true : null));
+      check('首页渲染出卡片', ready);
+
+      if (!ready) return finish();
+
+      check('初始 8 道菜', cards() === 8, `实际 ${cards()}`);
+
+      // 搜索
+      const input = doc.getElementById('search');
+      input.value = '番茄';
+      input.dispatchEvent(new win.Event('input', { bubbles: true }));
+      await sleep(100);
+      check('搜索「番茄」命中 1 道', cards() === 1, `实际 ${cards()}`);
+      check(
+        '结果计数文案正确',
+        doc.getElementById('result-count').textContent.includes('找到 1 道'),
+        doc.getElementById('result-count').textContent,
+      );
+
+      doc.querySelector('[data-action="clear-search"]').click();
+      await sleep(100);
+      check('清空搜索恢复 8 道', cards() === 8, `实际 ${cards()}`);
+
+      // 标签筛选
+      const chip = [...doc.querySelectorAll('.chip')].find((el) => el.dataset.tag === '快手');
+      chip.click();
+      await sleep(100);
+      check('标签「快手」筛选出 4 道', cards() === 4, `实际 ${cards()}`);
+      check('标签选中态', chip.getAttribute('aria-pressed') === 'true');
+
+      [...doc.querySelectorAll('.chip')].find((el) => el.dataset.tag === '').click();
+      await sleep(100);
+      check('点「全部」恢复 8 道', cards() === 8, `实际 ${cards()}`);
+
+      // 详情页
+      win.location.hash = '#/d/fanqie-chaodan';
+      await sleep(180);
+      const title = doc.querySelector('.detail-title');
+      check('详情页标题', title && title.textContent === '番茄炒蛋', title && title.textContent);
+      check('食材 6 项', doc.querySelectorAll('.ing').length === 6);
+      check('步骤 4 步', doc.querySelectorAll('.step').length === 4);
+      check('计时步骤 2 个', doc.querySelectorAll('.timer-btn').length === 2);
+      check('食材用量已渲染', doc.querySelector('.ing-amt').textContent.trim() === '2 个');
+
+      // 食材勾选
+      const ing = doc.querySelector('.ing');
+      ing.click();
+      await sleep(60);
+      check('勾选食材', ing.getAttribute('aria-checked') === 'true');
+      check(
+        '勾选状态写入 localStorage',
+        (win.localStorage.getItem('xiaozhao:check:fanqie-chaodan') || '').includes('0'),
+      );
+      doc.querySelector('[data-action="clear-check"]').click();
+      await sleep(60);
+      check('清空勾选', ing.getAttribute('aria-checked') === 'false');
+
+      // 计时器
+      const timer = doc.querySelector('.timer-btn');
+      const label = timer.querySelector('.timer-label');
+      const before = label.textContent;
+      timer.click();
+      await sleep(1200);
+      const during = label.textContent;
+      check('计时器开始倒数', before === '0:30' && during !== before, `${before} -> ${during}`);
+      timer.click();
+      await sleep(60);
+      check('计时器可取消', label.textContent === '0:30', label.textContent);
+
+      // 主题
+      const beforeTheme = doc.documentElement.dataset.theme;
+      doc.querySelector('[data-action="theme"]').click();
+      await sleep(60);
+      check('主题切换', doc.documentElement.dataset.theme !== beforeTheme,
+        `${beforeTheme} -> ${doc.documentElement.dataset.theme}`);
+      doc.querySelector('[data-action="theme"]').click();
+
+      // 随机
+      doc.querySelector('[data-action="random"]').click();
+      await sleep(150);
+      check('随机跳转详情页', /^#\/d\//.test(win.location.hash), win.location.hash);
+
+      // 返回 + 兜底
+      win.location.hash = '#/';
+      await sleep(180);
+      check('返回首页', cards() === 8, `实际 ${cards()}`);
+
+      win.location.hash = '#/d/not-exist';
+      await sleep(150);
+      check('不存在的菜谱有兜底页', Boolean(doc.querySelector('.empty-title')));
+
+      // 设置弹窗
+      win.location.hash = '#/';
+      await sleep(180);
+
+      doc.querySelector('[data-action="settings"]').click();
+      await sleep(160);
+      const settings = doc.getElementById('settings-dialog');
+      check('设置弹窗可打开', Boolean(settings && settings.open));
+      check(
+        '未填仓库时隐藏仓库链接',
+        Boolean(settings && settings.querySelector('[data-repo-link]').hidden),
+      );
+
+      const tokenField = settings.querySelector('[name="token"]');
+      settings.querySelector('[data-toggle-token]').click();
+      check('令牌可以切换显示', tokenField.type === 'text', tokenField.type);
+      settings.querySelector('[data-toggle-token]').click();
+      check('令牌可以再次隐藏', tokenField.type === 'password', tokenField.type);
+
+      settings.querySelector('[data-close]').click();
+      const closed = await waitFor(() => !doc.getElementById('settings-dialog'), 1500);
+      check('设置弹窗可关闭', Boolean(closed));
+
+      // 编辑器（伪造配置，避免真的发请求）
+      win.localStorage.setItem('xiaozhao:github', JSON.stringify({
+        owner: 'demo', repo: 'demo', branch: 'main', token: 'demo',
+      }));
+
+      doc.querySelector('[data-action="add"]').click();
+      await sleep(160);
+      const editor = doc.querySelector('dialog.sheet[open]');
+      check('编辑器可打开', Boolean(editor));
+      check('编辑器标题正确', Boolean(editor && editor.textContent.includes('新增菜品')));
+
+      const rowsBefore = editor.querySelectorAll('.edit-card').length;
+      editor.querySelector('[data-add-ingredient]').click();
+      check(
+        '可以追加食材行',
+        editor.querySelectorAll('.edit-card').length === rowsBefore + 1,
+      );
+
+      editor.querySelector('[data-close]').click();
+      await sleep(80);
+      check('关闭编辑器不改动数据', cards() === 8, `实际 ${cards()}`);
+
+      // 5. 用假 GitHub 跑通「新增 → 提交 → 跳转详情」全链路
+      const writes = [];
+      const repoArchive = { schemaVersion: 1, updatedAt: '2026-11-29', dishes: [] };
+
+      win.fetch = async (url, options = {}) => {
+        const target = String(url);
+        const method = (options.method || 'GET').toUpperCase();
+
+        if (method === 'GET' && target.includes('/contents/data/recipes.json')) {
+          return mockResponse({ content: toBase64(JSON.stringify(repoArchive)), sha: 'sha-old' });
+        }
+        if (method === 'PUT' && target.includes('/contents/')) {
+          writes.push({ url: target, body: JSON.parse(options.body) });
+          return mockResponse({ content: { sha: 'sha-new' } });
+        }
+        return mockResponse({ message: `unexpected ${method} ${target}` }, 500);
+      };
+
+      doc.querySelector('[data-action="add"]').click();
+      await sleep(180);
+      const editor2 = doc.querySelector('dialog.sheet[open]');
+      check('第二次可以再次打开编辑器', Boolean(editor2));
+
+      editor2.querySelector('[name="name"]').value = '测试菜';
+      editor2.querySelector('[data-ingredients] .name').value = '测试食材';
+      editor2.querySelector('[data-ingredients] .amount').value = '2';
+      editor2.querySelector('[data-ingredients] .unit').value = '个';
+      editor2.querySelector('[data-steps] .text').value = '测试步骤';
+      editor2.querySelector('[data-save]').click();
+
+      const closedAfterSave = await waitFor(() => !doc.querySelector('dialog.sheet[open]'), 4000);
+      check('保存后编辑弹窗关闭', Boolean(closedAfterSave));
+
+      const detailTitle = await waitFor(() => doc.querySelector('.detail-title'), 2500);
+      check('保存后跳转到新菜详情', Boolean(detailTitle && detailTitle.textContent === '测试菜'),
+        detailTitle && detailTitle.textContent);
+
+      const recipeWrite = writes.find((item) => item.url.includes('data/recipes.json'));
+      check('已向 GitHub 提交 recipes.json', Boolean(recipeWrite));
+      check('提交时带上旧的 sha', Boolean(recipeWrite && recipeWrite.body.sha === 'sha-old'));
+
+      let savedArchive = null;
+      try {
+        savedArchive = JSON.parse(fromBase64(recipeWrite.body.content));
+      } catch (_) {
+        savedArchive = null;
+      }
+      const savedDish = savedArchive && savedArchive.dishes && savedArchive.dishes[0];
+      check('提交内容包含新菜', Boolean(savedDish && savedDish.name === '测试菜'), savedDish && savedDish.name);
+      check(
+        '提交内容保留食材与步骤',
+        Boolean(
+          savedDish
+          && savedDish.ingredients[0] && savedDish.ingredients[0].name === '测试食材'
+          && savedDish.steps[0] && savedDish.steps[0].text === '测试步骤',
+        ),
+      );
+
+      delete win.fetch;
+      win.localStorage.removeItem('xiaozhao:github');
+
+      finish();
+    });
+
+    function finish() {      const passed = results.filter((item) => item.ok).length;
+      const failed = results.length - passed;
+
+      out.innerHTML = results
+        .map((item) => `<span class="${item.ok ? 'pass' : 'fail'}">${item.ok ? 'PASS' : 'FAIL'}  ${item.name}${item.ok || !item.detail ? '' : '  →  ' + item.detail}</span>`)
+        .join('\n') + `\n\nSUMMARY ${passed}/${results.length} passed, ${failed} failed`;
+
+      document.title = `SELFTEST ${passed}/${results.length}`;
+      out.dataset.done = 'true';
+    }
+  </script>
+</body>
+</html>

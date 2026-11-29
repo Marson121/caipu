@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="小灶">
+  <rect width="64" height="64" rx="18" fill="#BC5A38"/>
+  <path d="M16 31h32c0 9.4-7.2 16-16 16s-16-6.6-16-16Z" fill="#FAF6EF"/>
+  <path d="M13 53h38" stroke="#FAF6EF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M25 13c0 4.2-2.6 4.6-2.6 8.4M32 9.5c0 4.4-2.6 4.8-2.6 8.6M39 13c0 4.2-2.6 4.6-2.6 8.4"
+        stroke="#FAF6EF" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

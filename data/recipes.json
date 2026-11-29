@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-29",
+  "dishes": [
+    {
+      "id": "fanqie-chaodan",
+      "name": "番茄炒蛋",
+      "subtitle": "酸甜刚好，永远是第一个被光盘的",
+      "tags": ["家常", "快手", "下饭"],
+      "difficulty": 1,
+      "minutes": 10,
+      "servings": 2,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, tomato scrambled eggs in a shallow white bowl, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-10-02",
+      "notes": "鸡蛋要嫩，油温别太高就下锅；番茄先加一小撮盐，出沙更快。糖是提鲜的，不放会觉得寡淡。",
+      "ingredients": [
+        { "group": "主料", "name": "番茄", "amount": "2", "unit": "个" },
+        { "group": "主料", "name": "鸡蛋", "amount": "3", "unit": "个" },
+        { "group": "辅料", "name": "小葱", "amount": "1", "unit": "根" },
+        { "group": "调料", "name": "盐", "amount": "2", "unit": "克" },
+        { "group": "调料", "name": "白糖", "amount": "3", "unit": "克" },
+        { "group": "调料", "name": "食用油", "amount": "2", "unit": "汤匙" }
+      ],
+      "steps": [
+        { "text": "番茄顶部划十字，热水烫 30 秒后去皮切块；鸡蛋加一小撮盐打散。", "timer": 30 },
+        { "text": "热锅凉油，油温六成热倒入蛋液，边缘凝固后用铲子推成大块，盛出备用。" },
+        { "text": "锅留底油下番茄块，中火炒到出沙、边缘化开，加糖和盐调味。", "timer": 120 },
+        { "text": "倒回鸡蛋翻匀，撒葱花出锅。" }
+      ]
+    },
+    {
+      "id": "kele-jichi",
+      "name": "可乐鸡翅",
+      "subtitle": "零失败，甜咸挂汁，小孩也爱吃",
+      "tags": ["家常", "甜口", "硬菜"],
+      "difficulty": 2,
+      "minutes": 35,
+      "servings": 3,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, glazed cola chicken wings on a ceramic plate, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-10-08",
+      "notes": "可乐本身很甜，不用再加糖。收汁时盯着锅，糖分容易糊底。煎之前用厨房纸把鸡翅彻底擦干，皮才会上色好看。",
+      "ingredients": [
+        { "group": "主料", "name": "鸡翅中", "amount": "10", "unit": "个" },
+        { "group": "主料", "name": "可乐", "amount": "330", "unit": "毫升" },
+        { "group": "调料", "name": "生抽", "amount": "2", "unit": "汤匙" },
+        { "group": "调料", "name": "老抽", "amount": "0.5", "unit": "汤匙" },
+        { "group": "辅料", "name": "姜", "amount": "3", "unit": "片" },
+        { "group": "调料", "name": "料酒", "amount": "1", "unit": "汤匙" }
+      ],
+      "steps": [
+        { "text": "鸡翅两面各划两刀，冷水下锅加姜片和料酒，焯水后捞出擦干。", "timer": 180 },
+        { "text": "锅里少油，鸡翅皮朝下小火煎到两面金黄。", "timer": 300 },
+        { "text": "倒入可乐没过鸡翅，加生抽和老抽，大火烧开后转小火焖。", "timer": 900 },
+        { "text": "开大火收汁，收到汤汁挂在鸡翅上、表面发亮即可。", "timer": 180 }
+      ]
+    },
+    {
+      "id": "mapo-doufu",
+      "name": "麻婆豆腐",
+      "subtitle": "麻辣鲜香，一勺能配半碗饭",
+      "tags": ["川菜", "下饭", "微辣"],
+      "difficulty": 3,
+      "minutes": 25,
+      "servings": 2,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, mapo tofu in a rustic clay bowl with chili oil and scallions, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-10-15",
+      "notes": "全程用铲子背面推，别翻，豆腐才不碎。花椒粉一定最后撒，早放会发苦。豆瓣酱要小火炒出红油再下别的。",
+      "ingredients": [
+        { "group": "主料", "name": "嫩豆腐", "amount": "400", "unit": "克" },
+        { "group": "主料", "name": "牛肉末", "amount": "100", "unit": "克" },
+        { "group": "调料", "name": "郫县豆瓣酱", "amount": "1.5", "unit": "汤匙" },
+        { "group": "调料", "name": "花椒粉", "amount": "1", "unit": "小勺" },
+        { "group": "辅料", "name": "蒜末", "amount": "3", "unit": "瓣" },
+        { "group": "辅料", "name": "小葱", "amount": "1", "unit": "根" },
+        { "group": "调料", "name": "淀粉水", "amount": "适量", "unit": "" }
+      ],
+      "steps": [
+        { "text": "豆腐切 2 厘米方块，放进加了盐的沸水里泡着去豆腥。", "timer": 120 },
+        { "text": "热油下牛肉末炒散至干香，加豆瓣酱转小火炒出红油。", "timer": 180 },
+        { "text": "加蒜末姜末，倒一碗热水，下豆腐轻轻推开，加生抽小火煮。", "timer": 300 },
+        { "text": "分两次淋淀粉水勾芡，出锅撒花椒粉和葱花。" }
+      ]
+    },
+    {
+      "id": "suanrong-xilanhua",
+      "name": "蒜蓉西兰花",
+      "subtitle": "五分钟上桌的清爽配菜",
+      "tags": ["素菜", "快手", "清淡"],
+      "difficulty": 1,
+      "minutes": 15,
+      "servings": 2,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, garlic broccoli on a light ceramic plate, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-10-21",
+      "notes": "焯水时加盐和几滴油，西兰花颜色更翠。焯完过一遍凉水，是保持脆感的关键。",
+      "ingredients": [
+        { "group": "主料", "name": "西兰花", "amount": "1", "unit": "颗" },
+        { "group": "辅料", "name": "蒜", "amount": "5", "unit": "瓣" },
+        { "group": "调料", "name": "蚝油", "amount": "1", "unit": "汤匙" },
+        { "group": "调料", "name": "盐", "amount": "2", "unit": "克" }
+      ],
+      "steps": [
+        { "text": "西兰花掰成小朵，淡盐水泡十分钟后冲洗干净。", "timer": 600 },
+        { "text": "沸水里加盐和几滴油，下西兰花焯水，捞出立刻过凉水。", "timer": 60 },
+        { "text": "热油爆香蒜末，下西兰花大火翻炒，加蚝油和盐，出锅。", "timer": 30 }
+      ]
+    },
+    {
+      "id": "hongshao-rou",
+      "name": "红烧肉",
+      "subtitle": "周末慢炖一锅，值得等的一个半小时",
+      "tags": ["硬菜", "家常", "周末"],
+      "difficulty": 4,
+      "minutes": 90,
+      "servings": 4,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, braised pork belly cubes with glossy dark sauce in a clay pot, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-10-26",
+      "notes": "炒糖色是最难的一步，宁浅勿深，深了整锅发苦。中途加水一定加热水，加冷水肉会柴。",
+      "ingredients": [
+        { "group": "主料", "name": "五花肉", "amount": "800", "unit": "克" },
+        { "group": "调料", "name": "冰糖", "amount": "30", "unit": "克" },
+        { "group": "调料", "name": "生抽", "amount": "3", "unit": "汤匙" },
+        { "group": "调料", "name": "老抽", "amount": "1", "unit": "汤匙" },
+        { "group": "辅料", "name": "姜", "amount": "5", "unit": "片" },
+        { "group": "调料", "name": "八角", "amount": "2", "unit": "个" },
+        { "group": "调料", "name": "桂皮", "amount": "1", "unit": "段" }
+      ],
+      "steps": [
+        { "text": "五花肉切 3 厘米见方，冷水下锅焯水，撇去浮沫后捞出用温水洗净。", "timer": 300 },
+        { "text": "锅里放一点油和冰糖，小火炒到枣红色、冒细密小泡。", "timer": 180 },
+        { "text": "下肉块翻炒上色，加姜片、八角、桂皮炒香，烹入料酒。" },
+        { "text": "加热水没过肉，加生抽和老抽，大火烧开后转小火慢炖。", "timer": 3600 },
+        { "text": "开大火收汁，收到汤汁浓稠、能裹住每块肉。" }
+      ]
+    },
+    {
+      "id": "zicai-danhua-tang",
+      "name": "紫菜蛋花汤",
+      "subtitle": "八分钟的一碗热汤",
+      "tags": ["汤", "快手", "清淡"],
+      "difficulty": 1,
+      "minutes": 8,
+      "servings": 2,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, seaweed egg drop soup in a white ceramic bowl with sesame oil droplets, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-11-03",
+      "notes": "淋蛋液时火一定要小，蛋花才嫩。紫菜别久煮，煮久了发苦。",
+      "ingredients": [
+        { "group": "主料", "name": "紫菜", "amount": "1", "unit": "小把" },
+        { "group": "主料", "name": "鸡蛋", "amount": "1", "unit": "个" },
+        { "group": "辅料", "name": "虾皮", "amount": "1", "unit": "小把" },
+        { "group": "调料", "name": "香油", "amount": "几", "unit": "滴" },
+        { "group": "调料", "name": "白胡椒", "amount": "适量", "unit": "" }
+      ],
+      "steps": [
+        { "text": "锅中水烧开，下虾皮和撕碎的紫菜煮两分钟。", "timer": 120 },
+        { "text": "鸡蛋打散，关小火沿锅边绕圈淋入，静置十秒再轻轻推散。", "timer": 10 },
+        { "text": "加盐和白胡椒调味，滴几滴香油出锅。" }
+      ]
+    },
+    {
+      "id": "qingjiao-tudousi",
+      "name": "青椒土豆丝",
+      "subtitle": "锅气足，脆得能听见声音",
+      "tags": ["家常", "下饭", "快手"],
+      "difficulty": 2,
+      "minutes": 20,
+      "servings": 2,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, stir-fried shredded potato with green pepper in a wok, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-11-10",
+      "notes": "想脆就三步：泡水去淀粉、大火快炒、醋沿锅边淋。土豆丝别切太细，容易断。",
+      "ingredients": [
+        { "group": "主料", "name": "土豆", "amount": "2", "unit": "个" },
+        { "group": "主料", "name": "青椒", "amount": "1", "unit": "个" },
+        { "group": "辅料", "name": "干辣椒", "amount": "3", "unit": "个" },
+        { "group": "辅料", "name": "蒜", "amount": "2", "unit": "瓣" },
+        { "group": "调料", "name": "白醋", "amount": "1", "unit": "汤匙" }
+      ],
+      "steps": [
+        { "text": "土豆切细丝，清水反复冲洗掉表面淀粉，泡在水里备用。", "timer": 300 },
+        { "text": "青椒切丝，蒜切片，干辣椒剪段。" },
+        { "text": "热油下干辣椒和蒜片爆香，下土豆丝大火快炒，沿锅边淋白醋。" },
+        { "text": "下青椒丝，加盐翻炒均匀即可出锅。", "timer": 60 }
+      ]
+    },
+    {
+      "id": "gali-ji",
+      "name": "咖喱鸡",
+      "subtitle": "一锅出，第二顿更好吃",
+      "tags": ["家常", "一锅出", "微辣"],
+      "difficulty": 2,
+      "minutes": 45,
+      "servings": 3,
+      "cover": null,
+      "imagePrompt": "flat vector food illustration, Japanese style curry chicken with potatoes and carrots in a deep bowl, 45° overhead view, warm cream background, muted earthy palette, thick clean outlines, centered composition, no text, 4:3",
+      "createdAt": "2026-11-18",
+      "notes": "咖喱块一定关火后再放，不然容易糊底。椰浆最后加，煮久了会油水分离。隔夜的咖喱更浓。",
+      "ingredients": [
+        { "group": "主料", "name": "鸡腿肉", "amount": "500", "unit": "克" },
+        { "group": "主料", "name": "土豆", "amount": "2", "unit": "个" },
+        { "group": "主料", "name": "胡萝卜", "amount": "1", "unit": "根" },
+        { "group": "主料", "name": "洋葱", "amount": "1", "unit": "个" },
+        { "group": "调料", "name": "咖喱块", "amount": "3", "unit": "块" },
+        { "group": "调料", "name": "椰浆", "amount": "100", "unit": "毫升" }
+      ],
+      "steps": [
+        { "text": "鸡腿肉切块，用盐和料酒腌十分钟。", "timer": 600 },
+        { "text": "洋葱切丝下锅炒软，再下鸡肉煎到表面变色。" },
+        { "text": "加土豆和胡萝卜块翻炒，倒热水没过食材，小火煮二十分钟。", "timer": 1200 },
+        { "text": "关火放入咖喱块搅化，再开小火煮五分钟，最后倒入椰浆拌匀。", "timer": 300 }
+      ]
+    }
+  ]
+}

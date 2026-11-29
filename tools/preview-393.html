@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>393 宽预览 · 小灶</title>
+  <style>
+    html, body { margin: 0; background: #d9d4cc; }
+    iframe {
+      display: block;
+      width: 393px;
+      margin: 0 auto;
+      border: 0;
+      background: #faf6ef;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    开发用：Chrome headless 的最小窗口宽度是 500，
+    想验证 393（iPhone 14 Pro）宽度时，用 iframe 造一个真实视口。
+
+    用法：tools/preview-393.html?h=1500&dish=fanqie-chaodan&theme=dark
+  -->
+  <iframe id="frame" src="../index.html" height="1400"></iframe>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const frame = document.getElementById('frame');
+
+    if (params.get('h')) frame.height = params.get('h');
+
+    let src = '../index.html';
+    const query = [];
+    if (params.get('theme')) query.push('theme=' + params.get('theme'));
+    if (query.length) src += '?' + query.join('&');
+    if (params.get('dish')) src += '#/d/' + encodeURIComponent(params.get('dish'));
+
+    frame.src = src;
+
+    // open=settings|editor|edit：自动打开对应弹窗，方便截图/检查
+    const openTarget = params.get('open');
+    if (openTarget) {
+      let tries = 0;
+
+      const attempt = () => {
+        tries += 1;
+        let done = false;
+
+        try {
+          const doc = frame.contentDocument;
+          const win = frame.contentWindow;
+
+          if (openTarget === 'editor' || openTarget === 'edit') {
+            // 伪造一份配置，只为让编辑弹窗能打开（点击保存前不会发请求）
+            win.localStorage.setItem('xiaozhao:github', JSON.stringify({
+              owner: 'demo', repo: 'recipe-site', branch: 'main', token: 'demo',
+            }));
+          }
+
+          const selector = openTarget === 'settings'
+            ? '[data-action="settings"]'
+            : openTarget === 'edit' ? '[data-action="edit"]' : '[data-action="add"]';
+
+          const button = doc.querySelector(selector);
+          if (button && !doc.querySelector('dialog[open]')) button.click();
+          done = Boolean(doc.querySelector('dialog[open]'));
+        } catch (_) {
+          done = false;
+        }
+
+        if (!done && tries < 20) window.setTimeout(attempt, 150);
+      };
+
+      window.setTimeout(attempt, 200);
+    }
+
+    // flat=1：把吸顶导航改成静态定位。
+    // 无头 Chrome 截图会把 position: sticky 的元素重复画在视口底部，
+    // 这是浏览器的截图缺陷，不是页面问题；截图时用它规避。
+    if (params.get('flat')) {
+      const applyFlat = () => {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc || !doc.head) return;
+          const style = doc.createElement('style');
+          style.textContent = '.site-header{position:static !important}';
+          doc.head.appendChild(style);
+        } catch (_) {
+          /* 同源才有权限，忽略 */
+        }
+      };
+      applyFlat();
+      frame.addEventListener('load', applyFlat);
+    }
+  </script>
+</body>
+</html>
