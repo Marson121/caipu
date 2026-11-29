@@ -3,6 +3,21 @@
   "updatedAt": "2026-11-29",
   "dishes": [
     {
+      "id": "dish-mx1m1l2a9q",
+      "name": "香辣排骨",
+      "subtitle": "赵总真传",
+      "tags": [],
+      "difficulty": 1,
+      "minutes": 30,
+      "servings": 2,
+      "cover": "assets/covers/dish-mx1m1l2a9q-mx1m1l41.jpg",
+      "imagePrompt": "",
+      "createdAt": "2026-11-29",
+      "notes": "",
+      "ingredients": [],
+      "steps": []
+    },
+    {
       "id": "dish-mx1jen68gp",
       "name": "辣炒肥蛤",
       "subtitle": "",
