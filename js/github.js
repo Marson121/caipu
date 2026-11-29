@@ -51,7 +51,13 @@ export function isConfigured() {
 
 function repoUrl(config, path) {
   const base = `${API}/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}`;
-  return path ? `${base}/${encodePath(path)}` : base;
+  if (!path) return base;
+
+  // 注意：查询串要在编码之后拼回去。
+  // 之前这里把整个 "data/recipes.json?ref=main" 一起丢进 encodePath，
+  // 问号被编码成 %3F，GitHub 会去找一个叫 "recipes.json?ref=main" 的文件 → 永远 404。
+  const [rawPath, query] = String(path).split('?');
+  return `${base}/${encodePath(rawPath)}${query ? `?${query}` : ''}`;
 }
 
 function encodePath(path) {
@@ -106,7 +112,7 @@ export async function fetchRepo(config) {
 export async function readFile(config, path) {
   const data = await request(
     config,
-    `contents/${encodePath(path)}?ref=${encodeURIComponent(config.branch)}`,
+    `contents/${path}?ref=${encodeURIComponent(config.branch)}`,
   );
   return {
     text: data && data.content ? base64ToUtf8(data.content) : '',
@@ -132,7 +138,7 @@ export async function writeFile(config, path, base64Content, message, sha) {
   };
   if (sha) body.sha = sha;
 
-  return request(config, `contents/${encodePath(path)}`, {
+  return request(config, `contents/${path}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
