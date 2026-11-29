@@ -9,6 +9,7 @@ import {
   writeFile,
   readJson,
   readFile,
+  deleteFile,
   utf8ToBase64,
   blobToBase64,
 } from './github.js';
@@ -198,9 +199,10 @@ function cardTemplate(dish, index) {
 function coverMarkup(dish, detail = false) {
   const cls = detail ? 'detail-cover' : 'cover';
   const media = dish.cover
-    ? `<img src="${esc(dish.cover)}" alt="${esc(dish.name)}" ${
-        detail ? '' : 'loading="lazy"'
-      } decoding="async">`
+    ? `<img src="${esc(dish.cover)}" alt="${esc(dish.name)}"
+            data-fallback-tone="${toneFor(dish.id)}"
+            data-fallback-glyph="${esc(firstChar(dish.name))}"
+            ${detail ? '' : 'loading="lazy"'} decoding="async">`
     : `<div class="cover-art" data-tone="${toneFor(dish.id)}">
          <span class="cover-glyph">${esc(firstChar(dish.name))}</span>
        </div>`;
@@ -438,6 +440,23 @@ function wireEvents() {
   document.addEventListener('input', onInput);
   document.addEventListener('keydown', onKeydown);
 
+  // 图片挂了（被删掉、路径错、网络抖）就回退成彩色占位卡，不显示破图
+  document.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!img || img.tagName !== 'IMG' || !img.dataset.fallbackTone) return;
+
+    const art = document.createElement('div');
+    art.className = 'cover-art';
+    art.dataset.tone = img.dataset.fallbackTone;
+
+    const glyph = document.createElement('span');
+    glyph.className = 'cover-glyph';
+    glyph.textContent = img.dataset.fallbackGlyph || '菜';
+
+    art.appendChild(glyph);
+    img.replaceWith(art);
+  }, true);
+
   window.addEventListener('scroll', () => {
     const header = document.querySelector('.site-header');
     if (header) header.classList.toggle('is-scrolled', window.scrollY > 4);
@@ -640,20 +659,14 @@ async function saveDish({ draft, coverFile, removeCover }) {
 
   const id = draft.id || newDishId();
   const record = toStoredDish({ ...draft, id });
+  const previousCover = draft.cover || null;
 
-  // 1. 有封面就先传图片（同名覆盖，不产生孤儿文件）
+  // 1. 有封面就先传图片。
+  //    文件名带时间戳：换封面等于换 URL，浏览器不会继续拿旧的缓存图。
   if (coverFile) {
     const blob = await compressImage(coverFile);
-    const path = `assets/covers/${id}.jpg`;
-
-    let sha;
-    try {
-      sha = (await readFile(config, path)).sha;
-    } catch (error) {
-      if (error.status !== 404) throw error;
-    }
-
-    await writeFile(config, path, await blobToBase64(blob), `封面：${record.name}`, sha);
+    const path = `assets/covers/${id}-${Date.now().toString(36)}.jpg`;
+    await writeFile(config, path, await blobToBase64(blob), `封面：${record.name}`);
     record.cover = path;
   } else if (removeCover) {
     record.cover = null;
@@ -694,6 +707,11 @@ async function saveDish({ draft, coverFile, removeCover }) {
 
   applyLocalDish(record);
 
+  // 旧封面文件清掉，避免仓库里堆孤儿图；失败不影响保存结果
+  if (previousCover && previousCover.startsWith('assets/covers/') && previousCover !== record.cover) {
+    await removeCoverFile(config, previousCover, record.name);
+  }
+
   if (index >= 0) {
     route();
   } else {
@@ -702,6 +720,15 @@ async function saveDish({ draft, coverFile, removeCover }) {
 
   showToast(`已提交到 GitHub，Pages 重新发布约需 1 分钟`);
   return record;
+}
+
+async function removeCoverFile(config, path, dishName) {
+  try {
+    const { sha } = await readFile(config, path);
+    await deleteFile(config, path, sha, `删除旧封面：${dishName}`);
+  } catch (_) {
+    /* 删不掉就算了，不影响菜谱本身 */
+  }
 }
 
 async function deleteDish(dish) {

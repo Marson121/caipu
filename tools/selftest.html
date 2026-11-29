@@ -216,6 +216,19 @@
       await sleep(80);
       check('关闭编辑器不改动数据', cards() === 8, `实际 ${cards()}`);
 
+      // 图片加载失败时的兜底
+      const brokenImg = doc.createElement('img');
+      brokenImg.dataset.fallbackTone = '3';
+      brokenImg.dataset.fallbackGlyph = '测';
+      doc.body.appendChild(brokenImg);
+      brokenImg.dispatchEvent(new win.Event('error'));
+      await sleep(60);
+
+      const fallback = [...doc.querySelectorAll('.cover-art')]
+        .find((el) => el.querySelector('.cover-glyph') && el.querySelector('.cover-glyph').textContent === '测');
+      check('图片加载失败时回退到占位图', Boolean(fallback));
+      if (fallback) fallback.remove();
+
       // 5. 用假 GitHub 跑通「新增 → 提交 → 跳转详情」全链路
       const writes = [];
       const repoArchive = { schemaVersion: 1, updatedAt: '2026-11-29', dishes: [] };

@@ -145,6 +145,18 @@ export async function writeFile(config, path, base64Content, message, sha) {
   });
 }
 
+/**
+ * 删除文件（需要 readFile 拿到的 sha）。
+ * 用于清理被替换掉的旧封面，失败可以直接忽略。
+ */
+export async function deleteFile(config, path, sha, message) {
+  return request(config, `contents/${path}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, sha, branch: config.branch }),
+  });
+}
+
 /* ---------------- 编码工具 ---------------- */
 
 /** UTF-8 字符串 → base64（不依赖已废弃的 unescape） */
