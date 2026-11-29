@@ -6,7 +6,7 @@
  * 用户下次打开就会拿到新版本。
  */
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `xiaozhao-${VERSION}`;
 
 const SHELL = [

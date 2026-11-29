@@ -47,6 +47,9 @@ const view = document.getElementById('view');
 const toastEl = document.getElementById('toast');
 const footerNote = document.getElementById('footer-note');
 
+// 刚上传的封面在部署完成前先用本地 Blob 显示，避免“存了却看不到”
+const localCovers = new Map();
+
 const timers = new Map();
 let toastTimer = 0;
 let audioCtx = null;
@@ -198,8 +201,11 @@ function cardTemplate(dish, index) {
 
 function coverMarkup(dish, detail = false) {
   const cls = detail ? 'detail-cover' : 'cover';
-  const media = dish.cover
-    ? `<img src="${esc(dish.cover)}" alt="${esc(dish.name)}"
+  const preview = localCovers.get(dish.id) || null;
+  const coverSrc = preview || dish.cover;
+
+  const media = coverSrc
+    ? `<img src="${esc(coverSrc)}" alt="${esc(dish.name)}"
             data-fallback-tone="${toneFor(dish.id)}"
             data-fallback-glyph="${esc(firstChar(dish.name))}"
             ${detail ? '' : 'loading="lazy"'} decoding="async">`
@@ -668,8 +674,16 @@ async function saveDish({ draft, coverFile, removeCover }) {
     const path = `assets/covers/${id}-${Date.now().toString(36)}.jpg`;
     await writeFile(config, path, await blobToBase64(blob), `封面：${record.name}`);
     record.cover = path;
+
+    // 部署完成前，先用本地 Blob 显示，别让人以为没存上
+    const previousUrl = localCovers.get(id);
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
+    localCovers.set(id, URL.createObjectURL(blob));
   } else if (removeCover) {
     record.cover = null;
+    const previousUrl = localCovers.get(id);
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
+    localCovers.delete(id);
   }
 
   // 2. 以仓库里的最新版本为底，替换或插入这一道菜
